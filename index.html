@@ -33,10 +33,12 @@ button{font:inherit;font-size:1.05rem;color:#1a1650;background:linear-gradient(1
 button:active{transform:scale(.95)}
 button.alt{background:rgba(255,255,255,.12);color:var(--text);box-shadow:inset 0 0 0 1px rgba(255,217,160,.5)}
 #msg{font-size:.85rem;opacity:.8;min-height:1em;margin:0}
+#cap{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 7vh);z-index:3;pointer-events:none;text-align:center;padding:0 28px;font-family:'Dancing Script',cursive;font-size:clamp(1.5rem,6.2vw,2.2rem);line-height:1.25;color:var(--text);text-shadow:0 0 14px rgba(255,217,160,.7),0 2px 8px rgba(0,0,0,.85);opacity:0}
 </style>
 </head>
 <body>
 <canvas id="sky"></canvas>
+<div id="cap"></div>
 
 <div class="screen on" id="intro">
   <h1>esto es para vos mi amor ❤️</h1>
@@ -78,6 +80,23 @@ requestAnimationFrame(draw);
 
 // ---- Flujo ----
 var $ = function(id){ return document.getElementById(id); }, vid = null, timer = null;
+
+// ---- Textos con fundido (segundos del video) ----
+var CUES = [
+  {s:15,   e:19.2, t:'Mi amor, hache un tiempo te dije...'},
+  {s:19.8, e:26,   t:'Shi me ofrecieran mirar el universo completo, diría que no, porque sha lo vi en tus ojos'},
+  {s:26.6, e:30,   t:'te amo mucho mi amor 🥰❤️'},
+  {s:30.4, e:32.6, f:0.6, t:'jiji'}
+], FADE = 0.9, capEl = $('cap'), lastCue = -1;
+(function loop(){
+  var t = (vid && vid.currentTime) || 0, a = 0, idx = -1;
+  if (vid && !vid.ended) for (var i = 0; i < CUES.length; i++){ var c = CUES[i];
+    if (t >= c.s && t <= c.e){ idx = i; a = Math.min(1, (t - c.s) / (c.f || FADE), (c.e - t) / (c.f || FADE)); break; } }
+  if (idx !== lastCue){ lastCue = idx; if (idx >= 0) capEl.textContent = CUES[idx].t; }
+  a = a * a * (3 - 2 * a);
+  capEl.style.opacity = a; capEl.style.transform = 'translateY(' + ((1 - a) * 8) + 'px)';
+  requestAnimationFrame(loop);
+})();
 function showEnd(){ $('end').classList.add('on'); }
 function play(){
   $('end').classList.remove('on'); $('msg').textContent = '';
